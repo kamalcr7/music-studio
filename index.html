@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Studio</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #0a0a14;
+  color: #d4d4e0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+h1 {
+  font-size: 28px;
+  background: linear-gradient(135deg, #7c5cfc, #6b9fff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 24px;
+}
+.container {
+  max-width: 900px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.panel {
+  background: #14141f;
+  border: 1px solid #2a2a4a;
+  border-radius: 12px;
+  padding: 20px;
+}
+.panel h2 {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #8888aa;
+  margin-bottom: 12px;
+}
+/* Keyboard */
+.keyboard {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  height: 160px;
+  margin: 10px 0;
+}
+.white-keys { display: flex; }
+.white-key {
+  width: 48px;
+  height: 160px;
+  background: linear-gradient(180deg, #e8e8f0 0%, #ccc 100%);
+  border: 1px solid #999;
+  border-radius: 0 0 6px 6px;
+  cursor: pointer;
+  transition: all 0.05s;
+  color: #333;
+  font-size: 10px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  user-select: none;
+}
+.white-key:active, .white-key.active { background: linear-gradient(180deg, #b8b8d0 0%, #999 100%); height: 155px; }
+.black-keys {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.black-key {
+  width: 30px;
+  height: 100px;
+  background: linear-gradient(180deg, #2a2a3a 0%, #111 100%);
+  border: 1px solid #333;
+  border-radius: 0 0 4px 4px;
+  cursor: pointer;
+  position: relative;
+  pointer-events: all;
+  color: #888;
+  font-size: 9px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  user-select: none;
+  margin: 0 -15px;
+  z-index: 2;
+}
+.black-key:active, .black-key.active { background: linear-gradient(180deg, #3a3a5a 0%, #222 100%); height: 95px; }
+/* Controls */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.controls button {
+  padding: 8px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #2a2a4a;
+  color: #d4d4e0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  transition: all 0.15s;
+}
+.controls button:hover { background: #3a3a5a; }
+.controls button.primary { background: #7c5cfc; }
+.controls button.primary:hover { background: #6b4ce0; }
+.controls button.active { background: #4caf50; }
+.controls label { font-size: 12px; color: #8888aa; }
+.controls input[type="range"] { width: 100px; }
+.controls select {
+  padding: 6px 12px;
+  background: #1e1e36;
+  border: 1px solid #2a2a4a;
+  border-radius: 6px;
+  color: #d4d4e0;
+  font-family: inherit;
+}
+/* Sequencer */
+.sequencer-grid {
+  display: grid;
+  grid-template-columns: 60px repeat(16, 1fr);
+  gap: 2px;
+  font-size: 11px;
+}
+.seq-label {
+  display: flex;
+  align-items: center;
+  color: #8888aa;
+  padding: 2px 4px;
+}
+.seq-cell {
+  aspect-ratio: 1;
+  background: #1a1a2e;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.seq-cell.active { background: #7c5cfc; }
+.seq-cell:hover { opacity: 0.8; }
+.seq-cell.current { border: 1px solid #6b9fff; }
+/* Drums */
+.drum-pads {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.drum-pad {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  border: 2px solid #2a2a4a;
+  background: #1e1e36;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.1s;
+  font-size: 11px;
+  color: #aaa;
+}
+.drum-pad:active, .drum-pad.active {
+  transform: scale(0.95);
+  border-color: #7c5cfc;
+  background: #2a2a4a;
+  color: #fff;
+}
+.drum-pad .key-hint {
+  font-size: 9px;
+  color: #555;
+  margin-top: 2px;
+}
+/* Info */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #8888aa;
+  padding: 8px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🎵 Music Studio</h1>
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span id="status">Ready</span>
+    <span id="bpmDisplay">BPM: 120</span>
+    <span id="trackInfo">Track: 1/4</span>
+  </div>
+
+  <!-- Piano Keyboard -->
+  <div class="panel">
+    <h2>Piano Keyboard</h2>
+    <div class="keyboard" id="keyboard"></div>
+    <div class="controls">
+      <button id="noteMode" class="primary">Note On</button>
+      <label>Waveform:
+        <select id="waveform">
+          <option value="sine">Sine</option>
+          <option value="square" selected>Square</option>
+          <option value="sawtooth">Sawtooth</option>
+          <option value="triangle">Triangle</option>
+        </select>
+      </label>
+      <label>Volume: <input type="range" id="volume" min="0" max="100" value="70"></label>
+    </div>
+  </div>
+
+  <!-- Step Sequencer -->
+  <div class="panel">
+    <h2>Step Sequencer</h2>
+    <div class="controls">
+      <button id="playBtn" class="primary">▶ Play</button>
+      <button id="stopBtn">⏹ Stop</button>
+      <button id="clearSeq">Clear</button>
+      <label>BPM: <input type="range" id="bpm" min="60" max="240" value="120"></label>
+      <label>Track:
+        <select id="trackSelect">
+          <option value="0">Track 1</option>
+          <option value="1">Track 2</option>
+          <option value="2">Track 3</option>
+          <option value="3">Track 4</option>
+        </select>
+      </label>
+    </div>
+    <div class="sequencer-grid" id="sequencerGrid"></div>
+  </div>
+
+  <!-- Drum Machine -->
+  <div class="panel">
+    <h2>Drum Machine</h2>
+    <div class="drum-pads" id="drumPads"></div>
+  </div>
+
+  <!-- Export -->
+  <div class="panel">
+    <div class="controls">
+      <button id="exportBtn">💾 Export WAV</button>
+      <button id="resetBtn">🔄 Reset All</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Audio Engine ──
+let audioCtx = null;
+const audioState = { initialized: false };
+
+function initAudio() {
+  if (audioState.initialized) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  audioState.initialized = true;
+}
+
+// ── Synth ──
+const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FREQ_BASE = 440; // A4
+function noteToFreq(note, octave) {
+  const semitone = NOTES.indexOf(note) + (octave - 4) * 12;
+  return FREQ_BASE * Math.pow(2, semitone / 12);
+}
+
+let waveformType = 'square';
+let masterGain = null;
+
+function createSynth(freq, type, vol) {
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.value = vol;
+  osc.connect(gain);
+  gain.connect(masterGain);
+  return { osc, gain };
+}
+
+function playNote(freq, duration = 0.3) {
+  if (!audioState.initialized) return;
+  const { osc, gain } = createSynth(freq, waveformType, 0.3);
+  osc.start(audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+// ── Keyboard UI ──
+const KEYS = [
+  { note: 'C', octave: 3, isBlack: false },
+  { note: 'C#', octave: 3, isBlack: true },
+  { note: 'D', octave: 3, isBlack: false },
+  { note: 'D#', octave: 3, isBlack: true },
+  { note: 'E', octave: 3, isBlack: false },
+  { note: 'F', octave: 3, isBlack: false },
+  { note: 'F#', octave: 3, isBlack: true },
+  { note: 'G', octave: 3, isBlack: false },
+  { note: 'G#', octave: 3, isBlack: true },
+  { note: 'A', octave: 3, isBlack: false },
+  { note: 'A#', octave: 3, isBlack: true },
+  { note: 'B', octave: 3, isBlack: false },
+  { note: 'C', octave: 4, isBlack: false },
+  { note: 'C#', octave: 4, isBlack: true },
+  { note: 'D', octave: 4, isBlack: false },
+  { note: 'D#', octave: 4, isBlack: true },
+  { note: 'E', octave: 4, isBlack: false },
+  { note: 'F', octave: 4, isBlack: false },
+  { note: 'F#', octave: 4, isBlack: true },
+  { note: 'G', octave: 4, isBlack: false },
+  { note: 'G#', octave: 4, isBlack: true },
+  { note: 'A', octave: 4, isBlack: false },
+  { note: 'A#', octave: 4, isBlack: true },
+  { note: 'B', octave: 4, isBlack: false },
+];
+
+const KEY_MAP = {
+  'a': 0, 'w': 1, 's': 2, 'e': 3, 'd': 4, 'f': 5,
+  't': 6, 'g': 7, 'y': 8, 'h': 9, 'u': 10, 'j': 11, 'k': 12,
+};
+
+function buildKeyboard() {
+  const kbd = document.getElementById('keyboard');
+  kbd.innerHTML = '';
+  const whiteDiv = document.createElement('div');
+  whiteDiv.className = 'white-keys';
+  const blackDiv = document.createElement('div');
+  blackDiv.className = 'black-keys';
+
+  const whiteKeys = [];
+  const blackPositions = [];
+
+  KEYS.forEach((key, i) => {
+    if (key.isBlack) {
+      blackPositions.push({ index: i, note: key.note, octave: key.octave });
+    } else {
+      whiteKeys.push(i);
+    }
+  });
+
+  whiteKeys.forEach(i => {
+    const key = KEYS[i];
+    const el = document.createElement('div');
+    el.className = 'white-key';
+    el.dataset.index = i;
+    el.textContent = key.note + key.octave;
+    el.addEventListener('mousedown', () => { el.classList.add('active'); keyAction(key, true); });
+    el.addEventListener('mouseup', () => { el.classList.remove('active'); });
+    el.addEventListener('mouseleave', () => { el.classList.remove('active'); });
+    whiteDiv.appendChild(el);
+  });
+
+  // Calculate black key positions
+  const whiteKeyW = 48;
+  const whiteCount = whiteKeys.length;
+  const blackKeyOffsets = [28, 76, 172, 220, 268, 364, 412];
+  blackPositions.forEach((bp, i) => {
+    const key = KEYS[bp.index];
+    const el = document.createElement('div');
+    el.className = 'black-key';
+    el.style.left = (blackKeyOffsets[i] || (whiteKeyW * (i + 2) - 15)) + 'px';
+    el.dataset.index = bp.index;
+    el.textContent = key.note;
+    el.addEventListener('mousedown', () => { el.classList.add('active'); keyAction(key, true); });
+    el.addEventListener('mouseup', () => { el.classList.remove('active'); });
+    el.addEventListener('mouseleave', () => { el.classList.remove('active'); });
+    blackDiv.appendChild(el);
+  });
+
+  kbd.appendChild(whiteDiv);
+  kbd.appendChild(blackDiv);
+}
+
+function keyAction(key, on) {
+  if (!on) return;
+  initAudio();
+  const freq = noteToFreq(key.note, key.octave);
+  playNote(freq, 0.5);
+  updateStatus(`Note: ${key.note}${key.octave} (${freq.toFixed(1)} Hz)`);
+}
+
+// ── Drum Machine ──
+const DRUMS = [
+  { name: 'Kick', key: '1', freq: 60, type: 'sine' },
+  { name: 'Snare', key: '2', freq: 180, type: 'sawtooth' },
+  { name: 'Hi-Hat', key: '3', freq: 3000, type: 'triangle' },
+  { name: 'Clap', key: '4', freq: 800, type: 'square' },
+];
+
+function buildDrums() {
+  const pads = document.getElementById('drumPads');
+  pads.innerHTML = '';
+  DRUMS.forEach((d, i) => {
+    const el = document.createElement('div');
+    el.className = 'drum-pad';
+    el.innerHTML = `${d.name}<span class="key-hint">[${d.key}]</span>`;
+    el.addEventListener('click', () => playDrum(i));
+    el.dataset.index = i;
+    pads.appendChild(el);
+  });
+}
+
+function playDrum(index) {
+  initAudio();
+  const d = DRUMS[index];
+  const freq = d.freq;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = d.type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+  osc.connect(gain);
+  gain.connect(masterGain);
+  osc.start(audioCtx.currentTime);
+  osc.stop(audioCtx.currentTime + 0.15);
+  // Visual feedback
+  const pads = document.querySelectorAll('.drum-pad');
+  pads[index].classList.add('active');
+  setTimeout(() => pads[index].classList.remove('active'), 150);
+}
+
+// ── Sequencer ──
+const NUM_STEPS = 16;
+const NUM_TRACKS = 4;
+let sequencerData = Array.from({ length: NUM_TRACKS }, () => Array(NUM_STEPS).fill(false));
+let currentStep = -1;
+let isPlaying = false;
+let bpm = 120;
+let trackIdx = 0;
+let seqInterval = null;
+
+function buildSequencer() {
+  const grid = document.getElementById('sequencerGrid');
+  grid.innerHTML = '';
+  DRUMS.forEach((d, trackI) => {
+    // Label
+    const label = document.createElement('div');
+    label.className = 'seq-label';
+    label.textContent = d.name;
+    grid.appendChild(label);
+    // Cells
+    for (let step = 0; step < NUM_STEPS; step++) {
+      const cell = document.createElement('div');
+      cell.className = 'seq-cell';
+      cell.dataset.track = trackI;
+      cell.dataset.step = step;
+      if (sequencerData[trackI][step]) cell.classList.add('active');
+      cell.addEventListener('click', () => {
+        sequencerData[trackI][step] = !sequencerData[trackI][step];
+        cell.classList.toggle('active');
+      });
+      grid.appendChild(cell);
+    }
+  });
+}
+
+function updateSequencerUI() {
+  const cells = document.querySelectorAll('.seq-cell');
+  cells.forEach(cell => {
+    const t = parseInt(cell.dataset.track);
+    const s = parseInt(cell.dataset.step);
+    cell.classList.toggle('active', sequencerData[t][s]);
+    cell.classList.toggle('current', s === currentStep);
+  });
+}
+
+function startSequencer() {
+  if (isPlaying) return;
+  initAudio();
+  isPlaying = true;
+  currentStep = -1;
+  document.getElementById('playBtn').textContent = '⏸ Pause';
+  document.getElementById('playBtn').classList.add('active');
+  updateStatus('Playing...');
+
+  const interval = 60000 / bpm / 4; // 16th notes
+  seqInterval = setInterval(() => {
+    currentStep = (currentStep + 1) % NUM_STEPS;
+    // Play notes on this step
+    for (let t = 0; t < NUM_TRACKS; t++) {
+      if (sequencerData[t][currentStep]) {
+        playDrum(t);
+      }
+    }
+    updateSequencerUI();
+  }, interval);
+}
+
+function stopSequencer() {
+  isPlaying = false;
+  currentStep = -1;
+  if (seqInterval) { clearInterval(seqInterval); seqInterval = null; }
+  document.getElementById('playBtn').textContent = '▶ Play';
+  document.getElementById('playBtn').classList.remove('active');
+  updateSequencerUI();
+  updateStatus('Stopped');
+}
+
+// ── Export ──
+function exportWAV() {
+  updateStatus('Exporting WAV...');
+  // Create a simple WAV with a generated pattern
+  const sampleRate = 44100;
+  const duration = 8; // 8 seconds
+  const numSamples = sampleRate * duration;
+  const buffer = new ArrayBuffer(44 + numSamples * 2);
+  const view = new DataView(buffer);
+
+  // WAV header
+  const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + numSamples * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, 1, true); // mono
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, numSamples * 2, true);
+
+  // Generate audio data
+  const bpmVal = bpm;
+  const beatDur = 60 / bpmVal;
+  for (let i = 0; i < numSamples; i++) {
+    const t = i / sampleRate;
+    let sample = 0;
+
+    // Generate drums based on sequencer
+    const beatPos = (t % (beatDur * 4)) / (beatDur * 4) * 16;
+    const stepIdx = Math.floor(beatPos);
+    for (let tr = 0; tr < NUM_TRACKS; tr++) {
+      if (sequencerData[tr][stepIdx % 16]) {
+        const drumFreq = DRUMS[tr].freq;
+        const drumType = DRUMS[tr].type;
+        const localT = t - Math.floor(t / (beatDur * 4)) * (beatDur * 4) - stepIdx * (beatDur * 4) / 16;
+        if (localT < 0.1) {
+          if (drumType === 'sine') sample += Math.sin(2 * Math.PI * drumFreq * localT) * Math.exp(-localT * 30) * 0.3;
+          else if (drumType === 'sawtooth') sample += (2 * (drumFreq * localT % 1) - 1) * Math.exp(-localT * 20) * 0.2;
+          else if (drumType === 'triangle') sample += (2 * Math.abs(2 * (drumFreq * localT % 1) - 1) - 1) * Math.exp(-localT * 15) * 0.15;
+          else sample += Math.sin(2 * Math.PI * drumFreq * localT) * Math.exp(-localT * 5) * 0.1;
+        }
+      }
+    }
+
+    // Add some melody
+    const melodyNotes = [262, 294, 330, 349, 392, 349, 330, 294];
+    const melIdx = Math.floor(t / (beatDur * 2)) % melodyNotes.length;
+    const melFreq = melodyNotes[melIdx];
+    sample += Math.sin(2 * Math.PI * melFreq * t) * 0.08 * Math.max(0, Math.sin(Math.PI * t * 2) ** 10);
+
+    // Clamp
+    sample = Math.max(-1, Math.min(1, sample));
+    const intSample = Math.floor(sample * 32767);
+    view.setInt16(44 + i * 2, intSample, true);
+  }
+
+  const blob = new Blob([buffer], { type: 'audio/wav' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'music-studio-export.wav';
+  a.click();
+  URL.revokeObjectURL(url);
+  updateStatus('Exported!');
+}
+
+// ── UI Helpers ──
+function updateStatus(msg) {
+  document.getElementById('status').textContent = msg;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Init master gain
+  masterGain = audioCtx ? audioCtx.createGain() : null;
+
+  buildKeyboard();
+  buildDrums();
+  buildSequencer();
+
+  // Waveform
+  document.getElementById('waveform').addEventListener('change', e => {
+    waveformType = e.target.value;
+  });
+
+  // Volume
+  document.getElementById('volume').addEventListener('input', e => {
+    if (masterGain) masterGain.gain.value = e.target.value / 100;
+  });
+
+  // BPM
+  document.getElementById('bpm').addEventListener('input', e => {
+    bpm = parseInt(e.target.value);
+    document.getElementById('bpmDisplay').textContent = `BPM: ${bpm}`;
+    if (isPlaying) { stopSequencer(); startSequencer(); }
+  });
+
+  // Play/Stop
+  document.getElementById('playBtn').addEventListener('click', () => {
+    if (isPlaying) { stopSequencer(); } else { startSequencer(); }
+  });
+  document.getElementById('stopBtn').addEventListener('click', stopSequencer);
+
+  // Track select
+  document.getElementById('trackSelect').addEventListener('change', e => {
+    trackIdx = parseInt(e.target.value);
+    document.getElementById('trackInfo').textContent = `Track: ${trackIdx + 1}/4`;
+  });
+
+  // Clear
+  document.getElementById('clearSeq').addEventListener('click', () => {
+    sequencerData = Array.from({ length: NUM_TRACKS }, () => Array(NUM_STEPS).fill(false));
+    updateSequencerUI();
+  });
+
+  // Export
+  document.getElementById('exportBtn').addEventListener('click', exportWAV);
+
+  // Reset
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (isPlaying) stopSequencer();
+    sequencerData = Array.from({ length: NUM_TRACKS }, () => Array(NUM_STEPS).fill(false));
+    updateSequencerUI();
+    updateStatus('Reset');
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (k === ' ') { e.preventDefault(); document.getElementById('playBtn').click(); return; }
+    if (k >= '1' && k <= '4') { playDrum(parseInt(k) - 1); return; }
+    if (k === 'a' || k === 'w' || k === 's' || k === 'e' || k === 'd' || k === 'f' ||
+        k === 't' || k === 'g' || k === 'y' || k === 'h' || k === 'u' || k === 'j' || k === 'k') {
+      const idx = KEY_MAP[k];
+      if (idx !== undefined) {
+        const key = KEYS[idx];
+        initAudio();
+        const freq = noteToFreq(key.note, key.octave);
+        playNote(freq, 0.5);
+        // Flash key
+        const els = document.querySelectorAll('.white-key, .black-key');
+        els.forEach(el => {
+          if (parseInt(el.dataset.index) === idx) {
+            el.classList.add('active');
+            setTimeout(() => el.classList.remove('active'), 150);
+          }
+        });
+      }
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const sel = document.getElementById('trackSelect');
+      const delta = e.key === 'ArrowRight' ? 1 : -1;
+      let newIdx = (parseInt(sel.value) + delta + 4) % 4;
+      sel.value = newIdx;
+      sel.dispatchEvent(new Event('change'));
+    }
+  });
+
+  // Init audio on first interaction
+  document.addEventListener('click', () => {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.7;
+      masterGain.connect(audioCtx.destination);
+      audioState.initialized = true;
+    }
+  }, { once: true });
+
+  updateStatus('Ready — click or press keys to play');
+});
+</script>
+</body>
+</html>
